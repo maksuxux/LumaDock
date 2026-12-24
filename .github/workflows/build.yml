@@ -1,0 +1,39 @@
+name: Windows x64
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Install Mono and drawing libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mono-devel libgdiplus
+      - run: bash tests/test.sh
+
+  build:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: dotnet build src/LumaDock.csproj -c Release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: LumaDock-windows-x64
+          path: src/bin/Release/net48/LumaDock.exe
+          if-no-files-found: error
+          retention-days: 7
